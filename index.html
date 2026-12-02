@@ -1245,10 +1245,13 @@ const GITHUB_ICON =
 const EXTENSION_ICON =
 "https://images.icon-icons.com/1863/PNG/512/extension_119166.png";
 
+/* Google only shows its search results inside another page when the
+   request carries igu=1, the same as the homepage. */
+
 const ENGINES = {
-    Google: "https://www.google.com/search?q=",
-    Bing: "https://www.bing.com/search?q=",
-    DuckDuckGo: "https://duckduckgo.com/?q="
+    Google: query => "https://www.google.com/search?q=" + query + "&igu=1",
+    Bing: query => "https://www.bing.com/search?q=" + query,
+    DuckDuckGo: query => "https://duckduckgo.com/?q=" + query
 };
 
 const DEFAULT_SITES = [
@@ -1892,8 +1895,31 @@ function resolveURL(input) {
         return "https://" + value;
     }
 
-    return (ENGINES[settings.engine] || ENGINES.Google)
-        + encodeURIComponent(value);
+    return (ENGINES[settings.engine] || ENGINES.Google)(encodeURIComponent(value));
+}
+
+/* Google only shows its homepage inside another page when the request
+   carries igu=1, so it is added to the address just like the homepage
+   and the search engine addresses. */
+
+function googleEmbedURL(url) {
+    try {
+        const target = new URL(url);
+
+        if (
+            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
+            (target.pathname === "/" || target.pathname === "") &&
+            !target.searchParams.has("igu")
+        ) {
+            target.searchParams.set("igu", "1");
+
+            return target.href;
+        }
+    } catch {
+        // Not a web address.
+    }
+
+    return url;
 }
 
 /* PAGE TITLE */
@@ -2160,7 +2186,7 @@ function navigate(input, replace = false, selectedTab = null) {
 
     if (!tab) return;
 
-    const url = resolveURL(input);
+    const url = googleEmbedURL(resolveURL(input));
 
     if (!url) {
         setStatus("Invalid URL or search.");
@@ -4394,16 +4420,15 @@ async function getWispClient() {
     return wispClient;
 }
 
+/* The page itself is asked for as a top-level navigation, so servers
+   that serve a lesser page to frames hand out the full one. */
+
 function wispFetch(client, url) {
     return withTimeout(
         client.fetch(url, {
             method: "GET",
             redirect: "follow",
-            headers: {
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-                "Accept-Language": (navigator.language || "en-US") + ",en;q=0.9",
-                "Upgrade-Insecure-Requests": "1"
-            }
+            headers: navigationHeaders("document", "none", true)
         }),
         WISP_TIMEOUT,
         "timeout"
@@ -4803,15 +4828,30 @@ function frameAllowedBy(headers) {
     return true;
 }
 
+/* The headers Chrome sends for a navigation, so that servers answer
+   the way they would answer the frame itself. */
+
+function navigationHeaders(dest, site, userInitiated = false) {
+    const headers = {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": (navigator.language || "en-US") + ",en;q=0.9",
+        "Sec-Fetch-Dest": dest,
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": site,
+        "Upgrade-Insecure-Requests": "1"
+    };
+
+    if (userInitiated) headers["Sec-Fetch-User"] = "?1";
+
+    return headers;
+}
+
 async function isEmbedBlocked(client, url) {
     const response = await withTimeout(
         client.fetch(url, {
             method: "HEAD",
             redirect: "follow",
-            headers: {
-                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
-                "Accept-Language": (navigator.language || "en-US") + ",en;q=0.9"
-            }
+            headers: navigationHeaders("iframe", "cross-site")
         }),
         WISP_TIMEOUT,
         "timeout"
