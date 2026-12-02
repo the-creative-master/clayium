@@ -1278,8 +1278,9 @@ const CLAYIUM_REPOSITORY = "https://github.com/the-creative-master/clayium";
 const PAGE_TOKEN = Math.random().toString(36).slice(2)
     + Math.random().toString(36).slice(2);
 
-/* Wisp: websites that refuse to be embedded are fetched through a
-   Wisp server instead. TLS is provided by epoxy-tls, loaded on demand. */
+/* Wisp: websites are fetched through a Wisp server and drawn inside
+   Clayium, so websites that refuse to be embedded still work. TLS is
+   provided by epoxy-tls, loaded on demand. */
 
 const DEFAULT_WISP_URL = "wss://anura.pro";
 
@@ -1340,12 +1341,25 @@ const FLAGS = [
         id: "clayium-wisp",
         name: "Wisp URL support",
         description:
-            "Show websites that refuse to be embedded in Clayium. Such " +
-            "websites are loaded through a Wisp server and drawn " +
-            "inside Clayium. The server address is set in Settings.",
+            "Load websites through a Wisp server and draw them inside " +
+            "Clayium, so websites that refuse to be embedded still " +
+            "work. Clayium follows the links and search boxes inside " +
+            "such pages. The server address is set in Settings.",
         platforms: "Any web browser",
         supported: true,
         enabled: true
+    },
+    {
+        id: "clayium-wisp-direct",
+        name: "Load embeddable websites directly",
+        description:
+            "Show websites that allow embedding straight in the frame, " +
+            "as Clayium always has, and use the Wisp server only for " +
+            "websites that refuse to be embedded. Links and search " +
+            "boxes inside such pages are not followed by Clayium.",
+        platforms: "Any web browser",
+        supported: true,
+        enabled: false
     },
     {
         id: "clayium-wisp-fallback",
@@ -2228,9 +2242,6 @@ function navigate(input, replace = false, selectedTab = null) {
     tab.favicon = GLOBE;
     tab.iconStatus = "Detecting site icon...";
 
-    /* Websites that allow embedding are shown in the frame as before.
-       Wisp only steps in when the website refuses to be embedded. */
-
     if (flagEnabled("clayium-wisp")) {
         loadThroughWisp(tab, url);
     } else {
@@ -3069,9 +3080,8 @@ function showSettings() {
                    spellcheck="false">
 
             <p class="settings-help">
-                Websites that refuse to be embedded are loaded through
-                this Wisp server while Wisp URL support is enabled.
-                Default: wss://anura.pro
+                Websites are loaded through this Wisp server while Wisp
+                URL support is enabled. Default: wss://anura.pro
             </p>
 
             <p class="settings-help">
@@ -4690,20 +4700,81 @@ const WISP_PAGE_SCRIPT = `
 })();
 `;
 
+/* Pages drawn from Wisp have no origin of their own, so the browser
+   denies them storage; many pages expect it to exist regardless. */
+
+const WISP_STORAGE_SCRIPT = `<script>
+(function () {
+    try {
+        void window.localStorage;
+        void window.sessionStorage;
+        void document.cookie;
+        return;
+    } catch (error) {}
+
+    function memory() {
+        var data = Object.create(null);
+
+        return {
+            get length() { return Object.keys(data).length; },
+            key: function (index) {
+                var keys = Object.keys(data);
+
+                return index in keys ? keys[index] : null;
+            },
+            getItem: function (key) {
+                key = String(key);
+
+                return key in data ? data[key] : null;
+            },
+            setItem: function (key, value) { data[String(key)] = String(value); },
+            removeItem: function (key) { delete data[String(key)]; },
+            clear: function () { data = Object.create(null); }
+        };
+    }
+
+    try {
+        Object.defineProperty(window, "localStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(window, "sessionStorage", {
+            value: memory(),
+            configurable: true
+        });
+    } catch (error) {}
+
+    try {
+        Object.defineProperty(document, "cookie", {
+            get: function () { return ""; },
+            set: function () {},
+            configurable: true
+        });
+    } catch (error) {}
+})();
+<\/script>`;
+
 function prepareWispDocument(html, baseURL) {
     const base = '<base href="' + esc(baseURL) + '">';
+
+    /* The storage shim must run before any of the page's scripts. */
+
+    const head = base + WISP_STORAGE_SCRIPT;
 
     let document = html;
 
     if (/<head[^>]*>/i.test(document)) {
-        document = document.replace(/<head[^>]*>/i, match => match + base);
+        document = document.replace(/<head[^>]*>/i, match => match + head);
     } else if (/<html[^>]*>/i.test(document)) {
         document = document.replace(
             /<html[^>]*>/i,
-            match => match + "<head>" + base + "</head>"
+            match => match + "<head>" + head + "</head>"
         );
     } else {
-        document = base + document;
+        document = head + document;
     }
 
     const script = "<script>" + WISP_PAGE_SCRIPT + "<\/script>";
@@ -4867,21 +4938,35 @@ async function isEmbedBlocked(client, url) {
 async function loadThroughWisp(tab, url) {
     const loadId = tab.loadId;
 
-    /* The direct load starts right away, so websites that allow
-       embedding appear exactly as quickly as before. */
+    /* By default the page is drawn from the Wisp server once it
+       arrives, which lets Clayium follow the links and search boxes
+       inside it. With direct frames on, the frame loads the website
+       right away and Wisp only steps in when the website refuses to
+       be embedded. */
 
-    loadDirect(tab, url);
+    const directFirst = flagEnabled("clayium-wisp-direct");
 
-    let stage = "check";
+    let direct = false;
+    let stage = "connect";
+
+    if (directFirst) {
+        direct = true;
+
+        loadDirect(tab, url);
+    }
 
     try {
         const client = await getWispClient();
 
         if (tab.loadId !== loadId) return;
 
-        const blocked = await isEmbedBlocked(client, url);
+        if (directFirst) {
+            stage = "check";
 
-        if (tab.loadId !== loadId || !blocked) return;
+            const blocked = await isEmbedBlocked(client, url);
+
+            if (tab.loadId !== loadId || !blocked) return;
+        }
 
         stage = "load";
 
@@ -4928,6 +5013,8 @@ async function loadThroughWisp(tab, url) {
             /* PDFs, downloads and everything else are handled by the
                browser running Clayium. */
 
+            direct = true;
+
             loadDirect(tab, finalURL);
         }
     } catch (error) {
@@ -4942,11 +5029,16 @@ async function loadThroughWisp(tab, url) {
             wispClientURL = null;
         }
 
-        if (stage === "check" || flagEnabled("clayium-wisp-fallback")) {
-            /* The direct load that already started stays in place. */
+        /* A direct frame that already shows the website stays; with
+           the fallback on, so does a website Wisp could not load. */
+
+        if ((direct && stage !== "load") || flagEnabled("clayium-wisp-fallback")) {
+            if (!direct) loadDirect(tab, url);
 
             if (activeId === tab.id) {
-                setStatus("Wisp is unavailable (" + code + "). Websites load directly.");
+                setStatus(stage === "load"
+                    ? "Wisp could not load the page (" + code + "). Loading directly."
+                    : "Wisp is unavailable (" + code + "). Websites load directly.");
             }
 
             return;

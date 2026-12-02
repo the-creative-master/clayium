@@ -25,7 +25,7 @@ Clayium inspires multiple products, including:
 - **Incognito Windows** - Includes Incognito mode for browsing privately
 - **Windows Aero** - Uses Windows Aero using the 7.css framework
 - **Tabbed browsing** - Includes tabs for tabbed browsing
-- **Wisp URL support** - Websites that refuse to be embedded are loaded through a Wisp server instead. It is enabled by default and set to `wss://anura.pro`; the server can be changed under Settings → Network
+- **Wisp URL support** - Websites are loaded through a Wisp server and shown inside Clayium, so websites that refuse to be embedded still work. It is enabled by default and set to `wss://anura.pro`; the server can be changed under Settings → Network
 - **Clayium flags** - Type `clayium://flags` in the address bar to turn experimental features on or off, then relaunch Clayium to apply them
 
 And so much more!
