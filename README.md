@@ -1,7 +1,7 @@
 # Clayium - A web browser running in a web browser
 
 
-<img width="1364" height="766" alt="image" src="https://github.com/user-attachments/assets/b41c7bd1-d38c-4f9f-b87a-204aa4499688" />
+<img width="1364" height="766" alt="image" src="https://github.com/user-attachments/assets/146925bd-1c2b-4bf1-bce0-1402e892790c" />
 
 <img width="1364" height="767" alt="image" src="https://github.com/UserArham/clayium/blob/main/photos/Screenshot%202026-12-04%20at%2012.52.21.png" />
 
@@ -9,17 +9,14 @@
 ---
 
 
-An **web UI** inspired by Windows 7's last Chrome software update **Chrome 109** and inspired with Frutiger Aero from **Windows Vista**, **Windows Server 2008**, and **Windows 7**.
-
+An **web UI** inspired by Windows 8/8.1 and 10, the latest Chrome updates, and a very lightweight look.
 ## Inspirations
 
 Clayium inspires multiple products, including:
 
-- **Chromium** - an open-source web browser project
-- **Chrome** - an web browser owned by Google and is built using Chromium
-- **Windows Vista** - the first operating system by Microsoft to have Aero
-- **Windows 7** - an refined, stable look of Windows Vista
-- **Windows Server 2008** - Windows Vista for workstation servers
+- **Windows 8/8.1**: Introduced the Metro theme
+- **Windows 10**: Refined the whole Metro theme by bringing the start menu back
+- **Windows 11**: Introduced the rounded theme
 
 ---
 
@@ -80,3 +77,37 @@ backend-to-destination requests.
 The browser's Wisp transport is separate from this fetcher. Clayium uses the
 bundled `wisp/epoxy-bundled.js` client for Wisp/TLS requests and retries one
 transient HTTP/2 stream/protocol failure with a fresh Wisp connection.
+
+---
+
+# Lighthouse Score + PageSpeed Insights
+
+Those are the scores PageSpeed generated below. If you don't think that's correct, please update the README.md.
+
+## Mobile
+
+Phone tested: Moto G Power
+
+- **Performance**: 98
+- **Accessibility**: 100
+- **Best Practices**: 96
+- **SEO**: 100
+
+## Desktop
+
+Laptop tested: Unknown
+
+- **Performance**: 95
+- **Accessibility**: 100
+- **Best Practices**: 96
+- **SEO**: 100
+
+
+# Total Lighthouse score:
+
+<img width="950" height="96" alt="image" src="https://github.com/user-attachments/assets/e6adc32b-0a4f-4a18-bf06-55fb5b6c1961" />
+<img width="950" height="96" alt="image" src="https://github.com/user-attachments/assets/db852dc9-4baa-471c-9c71-845f2b85f71b" />
+
+## GitHub Pages deployment recovery
+
+If a Pages deployment fails because the run contains multiple artifacts named `github-pages`, do not rerun that same workflow run. Start a new deployment from a fresh commit so the build produces a new, single Pages artifact.

@@ -19,7 +19,14 @@ if (
    temporarily down" until the page is reloaded. So a failed request is
    tried again, from copies made before the first try reads the body. */
 
-const RETRY_WAITS = [400, 1500];
+/* Idle proxy connections can expire after a page has been open for a
+   while. Make 50 retries, with each retry waiting longer than the last,
+   before exposing Chromium's generic "temporarily down" error page.
+   Delays increase linearly from 500 ms to 25 seconds. */
+const RETRY_WAITS = Array.from(
+    { length: 50 },
+    (_, index) => (index + 1) * 500
+);
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));

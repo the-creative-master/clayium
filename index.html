@@ -3,12 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Clayium is a browser-inspired web app with customizable Windows themes, tabs, bookmarks, and web browsing powered by Scramjet.">
 <meta name="theme-color" content="#b7d6ef">
-<title>Clayium 160.0.1212.0003</title>
-
-<script src="public/scramjet/scramjet.js"></script>
-<script src="public/scramjet/controller.api.js"></script>
-<script src="public/scramjet/epoxy-transport.js"></script>
+<title>Clayium 162.4.1373.4957</title>
 
 <link rel="icon" type="image/png"
       href="public/64x64.png">
@@ -20,6 +17,9 @@
     --blue: #387fb9;
     --line: #a7bed1;
     --text: #294a66;
+    /* Keep the same Segoe UI family across Vista, Windows 10 and Windows 11. */
+    --w7-font: 9pt "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
+    --w7-font-family: "Segoe UI", "SegoeUI", "Noto Sans", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -31,13 +31,14 @@ html, body {
     overflow: hidden;
 }
 
-/* Match 7.css's Segoe UI font stack across all Clayium browser UI. */
+/* Use Segoe UI throughout the Clayium interface without overriding
+   each theme's own font shorthand or the browser's monospace fields. */
 html, body, body * {
-    font-family: "Segoe UI", "SegoeUI", "Noto Sans", sans-serif !important;
+    font-family: var(--w7-font-family);
 }
 
 body {
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: var(--w7-font-family);
     background:
         radial-gradient(ellipse at 15% 0%, #e4f3ff, transparent 48%),
         linear-gradient(135deg, #b3d5ed, #7298bd);
@@ -84,9 +85,9 @@ body {
 
 /* ORIGINAL 7.CSS WINDOW CONTROLS */
 
-#browser .title-bar-controls button,
-#panel .title-bar-controls button,
-#modal .title-bar-controls button {
+html:not([data-theme="vista"]) #browser .title-bar-controls button,
+html:not([data-theme="vista"]) #panel .title-bar-controls button,
+html:not([data-theme="vista"]) #modal .title-bar-controls button {
     border-radius: 0 !important;
 }
 
@@ -101,6 +102,14 @@ body {
     padding: 5px 8px 0;
     background: linear-gradient(#ecf5fc, #d7e7f5);
     overflow-x: auto;
+}
+
+#tab-list {
+    display: flex;
+    align-items: end;
+    flex: 0 0 auto;
+    gap: 3px;
+    min-width: 0;
 }
 
 #tab-menu button[role="tab"] {
@@ -431,14 +440,13 @@ body {
     line-height: 1.4;
 }
 
-/* FULL-SCREEN IFRAME */
+/* NATIVE PAGE VIEW */
 
 #content {
     position: relative !important;
-    display: block !important;
+    display: flex !important;
     flex: 1 1 0 !important;
-    width: 100% !important;
-    height: 100% !important;
+    flex-direction: column !important;
     min-width: 0 !important;
     min-height: 0 !important;
     margin: 0 !important;
@@ -448,11 +456,14 @@ body {
 }
 
 #pages {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
+    position: relative !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: 100%;
+    height: auto;
     overflow: hidden !important;
+    background: white;
 }
 
 /* SPLIT VIEW */
@@ -481,23 +492,39 @@ body {
 }
 
 .page {
-    position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: white;
 }
 
-.page[hidden] {
-    display: none !important;
+.page[hidden] { display: none !important; }
+
+.page-content {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    color: #202124;
+    background: #fff;
+    overflow: hidden;
 }
 
-.page:not([hidden]) {
-    display: block !important;
+.clayium-site-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    background: #fff;
 }
 
 .webpage {
@@ -521,6 +548,94 @@ body {
     border: 0 !important;
     background: white;
 }
+
+/* SETTINGS CATEGORY BAR */
+
+#settings-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 5px;
+    overflow-x: auto;
+    border: 1px solid #b7cadd;
+    border-radius: 5px;
+    background: linear-gradient(#edf5fc, #dceaf6);
+}
+
+#settings-nav button {
+    flex: 0 0 auto;
+    min-height: 29px;
+    padding: 4px 11px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: #294a66;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#settings-nav button:hover {
+    background: #eaf3fb;
+    border-color: #b5cadd;
+}
+
+#settings-nav button[aria-selected="true"] {
+    background: #fff;
+    border-color: #9eb9d1;
+    box-shadow: inset 0 -2px #4b91c8;
+    font-weight: 600;
+}
+
+#settings-nav .settings-search-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    min-height: 30px;
+    margin-left: auto;
+    padding: 5px;
+    border: 1px solid #a9bfd3;
+    border-radius: 3px;
+    background: #f8fbfe;
+}
+
+#settings-nav .settings-search-toggle:hover,
+#settings-nav .settings-search-toggle[aria-expanded="true"] {
+    background: #e3eff9;
+    border-color: #7fa8ca;
+}
+
+.settings-search-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+#settings-nav .settings-search-input {
+    flex: 1 1 125px;
+    width: 125px;
+    min-width: 90px;
+    height: 30px;
+    min-height: 30px;
+    padding: 4px 7px;
+    border: 1px solid #9eb9d1;
+    border-radius: 3px;
+    background: #fff;
+    color: #294a66;
+    outline: none;
+}
+
+#settings-nav .settings-search-input:focus {
+    border-color: #4b91c8;
+}
+
+.settings-section[hidden] { display: none !important; }
 
 /* PANELS */
 
@@ -867,8 +982,22 @@ body {
     margin: 0;
 }
 
+#browser > .status-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+#browser > .status-bar .status-bar-field {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
 #status-left {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* MINIMIZE */
@@ -1120,28 +1249,338 @@ body {
     width: 100%;
 }
 
-/* THE SEARCH FOR TABS: its button in the strip, and its list. */
+/* Restore the earlier tab-search behavior. */
+#tab-search-inline {
+    display: inline-flex; flex: 0 0 0; width: 0; min-width: 0; height: 32px;
+    box-sizing: border-box; padding: 0; border: 0; border-radius: 18px;
+    outline: none; background: #fff; color: #202124; opacity: 0;
+    overflow: hidden; transition: width .16s ease, opacity .16s ease, padding .16s ease;
+}
+#tab-search-inline.open {
+    flex: 0 0 190px; width: 190px; padding: 0 12px; opacity: 1;
+    border: 1px solid #c7d2df;
+}
+#tab-search-inline:focus { border-color: #8aa9c7; }
 
-#tab-search {
+:root[data-theme="10"] #browser > .title-bar ,
+:root[data-theme="11"] #browser > .title-bar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    position: relative;
+    width: 100%;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 0 0 12px;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: #f3f3f3 !important;
+    color: #1a1a1a !important;
+    box-shadow: none !important;
+}
+:root[data-theme="10"] #toolbar ,
+:root[data-theme="11"] #toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    min-width: 0;
+    gap: 6px;
+    background: #f3f3f3;
+}
+:root[data-theme="10"] #address-form ,
+:root[data-theme="11"] #address-form {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 40px;
+    gap: 6px;
+    padding: 0 0 0 12px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #d6d6d6;
+    box-shadow: none;
+    overflow: hidden;
+}
+:root[data-theme="10"] #address-form:focus-within ,
+:root[data-theme="11"] #address-form:focus-within {
+    border-color: #0067c0;
+    box-shadow: 0 0 0 1px #0067c0;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls {
+    display: flex;
+    align-items: stretch;
+    flex: 0 0 auto;
+    height: 36px;
+    margin-left: auto;
+    gap: 0;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button {
+    flex: 0 0 46px;
+    width: 46px !important;
+    min-width: 46px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button:hover ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button:hover {
+    background: #e5e5e5 !important;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button#close-app:hover ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button#close-app:hover {
+    background: #c42b1c !important;
+    color: #fff !important;
+}
+@media (max-width: 620px) {
+    :root[data-theme="10"] #browser > .title-bar > .title-bar-controls button ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button {
+        flex-basis: 34px;
+        width: 34px !important;
+        min-width: 34px !important;
+    }
+    :root[data-theme="10"] #browser > .title-bar > .title-bar-controls ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls {
+        margin-left: auto;
+    }
+}
+
+/* Windows 11 browser chrome: replace the legacy blue gradients with
+   the neutral surfaces, rounded fields and caption controls of Windows 11. */
+:root[data-theme="10"] body ,
+:root[data-theme="11"] body { background: #f3f3f3 !important; color: #1a1a1a; }
+:root[data-theme="10"] #browser ,
+:root[data-theme="11"] #browser {
+    border: 0 !important; border-radius: 0 !important;
+    background: #f3f3f3 !important; box-shadow: none !important;
+}
+:root[data-theme="10"] #tab-menu ,
+:root[data-theme="11"] #tab-menu {
+    min-height: 42px; align-items: center; gap: 4px;
+    padding: 5px 10px 0; background: #f3f3f3 !important; border: 0 !important;
+}
+:root[data-theme="10"] #tab-menu button[role="tab"] ,
+:root[data-theme="11"] #tab-menu button[role="tab"] {
+    min-height: 34px; padding: 0 12px; border: 1px solid transparent;
+    border-radius: 8px 8px 0 0; background: transparent; color: #333; box-shadow: none;
+}
+:root[data-theme="10"] #tab-menu button[role="tab"]:hover ,
+:root[data-theme="11"] #tab-menu button[role="tab"]:hover { background: #e9e9e9; }
+:root[data-theme="10"] #tab-menu button[role="tab"].active,,
+:root[data-theme="11"] #tab-menu button[role="tab"].active,
+:root[data-theme="10"] #tab-menu button[role="tab"][aria-selected="true"] ,
+:root[data-theme="11"] #tab-menu button[role="tab"][aria-selected="true"] {
+    background: #fff; border-color: #e5e5e5; color: #1a1a1a;
+}
+:root[data-theme="10"] #toolbar ,
+:root[data-theme="11"] #toolbar {
+    gap: 6px; padding: 6px 10px; background: #f3f3f3 !important; border: 0 !important;
+}
+:root[data-theme="10"] #toolbar .icon-button ,
+:root[data-theme="11"] #toolbar .icon-button {
+    border: 1px solid transparent; border-radius: 6px;
+    background: transparent; color: #333; box-shadow: none;
+}
+:root[data-theme="10"] #toolbar .icon-button:hover ,
+:root[data-theme="11"] #toolbar .icon-button:hover { background: #e5e5e5; }
+:root[data-theme="10"] #address-form ,
+:root[data-theme="11"] #address-form {
+    height: 40px; border: 1px solid #d1d1d1; border-radius: 9px;
+    background: #fff; box-shadow: none;
+}
+:root[data-theme="10"] #address ,
+:root[data-theme="11"] #address {
+    color: #1a1a1a;
+    font: 14px "Segoe UI Variable Text", "Segoe UI", "SegoeUI", sans-serif !important;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls {
+    position: relative; z-index: 2; display: flex !important;
+    flex: 0 0 auto; height: 38px; margin-left: 4px; background: transparent;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button {
+    position: relative; display: block !important; flex: 0 0 46px;
+    width: 46px !important; min-width: 46px !important; max-width: 46px !important;
+    height: 38px !important; min-height: 38px !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important;
+    background: transparent !important; color: #1a1a1a !important;
+    box-shadow: none !important; cursor: default;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button::before,,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button::before,
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button::after ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button::after {
+    content: ""; position: absolute; left: 50%; top: 50%; box-sizing: border-box;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Minimize"]::before ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Minimize"]::before {
+    width: 10px; height: 1px; margin: 0 0 0 -5px; background: currentColor;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Maximize"]::before ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Maximize"]::before {
+    width: 10px; height: 9px; margin: -4px 0 0 -5px; border: 1px solid currentColor;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::before,,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::before,
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::after ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::after {
+    width: 12px; height: 1px; margin: -0.5px 0 0 -6px; background: currentColor;
+}
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::before ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::before { transform: rotate(45deg); }
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::after ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button[aria-label="Close"]::after { transform: rotate(-45deg); }
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button:hover ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button:hover { background: #e5e5e5 !important; }
+:root[data-theme="10"] #browser > .title-bar > .title-bar-controls button#close-app:hover ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button#close-app:hover {
+    background: #c42b1c !important; color: #fff !important;
+}
+:root[data-theme="10"] #bookmark-bar ,
+:root[data-theme="11"] #bookmark-bar {
+    background: #f3f3f3 !important; border-bottom: 1px solid #e5e5e5 !important;
+}
+:root[data-theme="10"] #bookmark-star,,
+:root[data-theme="11"] #bookmark-star,
+:root[data-theme="10"] #bookmark-list-button ,
+:root[data-theme="11"] #bookmark-list-button { border-radius: 6px; }
+:root[data-theme="10"] #browser > .status-bar ,
+:root[data-theme="11"] #browser > .status-bar {
+    background: #f3f3f3; border-top: 1px solid #e5e5e5;
+}
+@media (max-width: 620px) {
+    :root[data-theme="10"] #browser > .title-bar > .title-bar-controls button ,
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button {
+        flex-basis: 34px; width: 34px !important; min-width: 34px !important; max-width: 34px !important;
+    }
+}
+
+
+:root[data-theme="10"] #browser > .title-bar .title-bar-text ,
+:root[data-theme="11"] #browser > .title-bar .title-bar-text {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    font: 12px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    color: #444;
+}
+:root[data-theme="10"] #browser > .title-bar .clayium-window-icon ,
+:root[data-theme="11"] #browser > .title-bar .clayium-window-icon {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+}
+
+/* WINDOWS 11: its own Fluent-inspired look. Windows 10 keeps the
+   earlier neutral treatment above; this theme uses cooler blue-tinted
+   surfaces, softer tab shapes and the Windows 11 accent. */
+:root[data-theme="11"] body { background: #eaf1f9 !important; color: #202a36; }
+:root[data-theme="11"] #browser { background: #f7f9fc !important; }
+:root[data-theme="11"] #browser > .title-bar {
+    background: #e8eff8 !important; color: #202a36 !important;
+}
+:root[data-theme="11"] #browser > .title-bar .title-bar-text { color: #26384b; }
+:root[data-theme="11"] #tab-menu,
+:root[data-theme="11"] #toolbar { background: #edf3fa !important; }
+:root[data-theme="11"] #tab-menu button[role="tab"] {
+    border-radius: 9px 9px 0 0; color: #33465a;
+}
+:root[data-theme="11"] #tab-menu button[role="tab"]:hover { background: #e0eaf6; }
+:root[data-theme="11"] #tab-menu button[role="tab"].active,
+:root[data-theme="11"] #tab-menu button[role="tab"][aria-selected="true"] {
+    background: #fff; border-color: #d7e3f1; color: #172b40;
+}
+:root[data-theme="11"] #toolbar .icon-button { color: #334b63; }
+:root[data-theme="11"] #toolbar .icon-button:hover { background: #dce8f7; }
+:root[data-theme="11"] #address-form {
+    border: 1px solid #c5d5e8; border-radius: 12px; background: #fff;
+}
+:root[data-theme="11"] #address-form:focus-within {
+    border-color: #0067c0; box-shadow: 0 0 0 1px #0067c0;
+}
+:root[data-theme="11"] #address { color: #202a36; }
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button:hover {
+    background: #dce8f7 !important;
+}
+:root[data-theme="11"] #browser > .title-bar > .title-bar-controls button#close-app:hover {
+    background: #c42b1c !important; color: #fff !important;
+}
+:root[data-theme="11"] #bookmark-bar { background: #edf3fa !important; }
+:root[data-theme="11"] #browser > .status-bar { background: #edf3fa; }
+:root[data-theme="11"] #settings-nav { background: #edf3fa; border-color: #d4e1ef; }
+:root[data-theme="11"] #settings-nav button { color: #26384b; }
+:root[data-theme="11"] #settings-nav button[aria-selected="true"] {
+    border-color: #c5d8ed; box-shadow: inset 0 -2px #0067c0;
+}
+
+
+/* Slightly deepen the top title bar behind the Clayium version label. */
+:root[data-theme="10"] #browser > .title-bar {
+    background: #e9e9e9 !important;
+}
+:root[data-theme="11"] #browser > .title-bar {
+    background: #e1e9f2 !important;
+}
+
+/* WINDOWS 11: remove the stacked gradient bands between browser rows. */
+:root[data-theme="11"] #tab-menu,
+:root[data-theme="11"] #toolbar,
+:root[data-theme="11"] #bookmark-bar {
+    background: #e8eff8 !important;
+    border-top: 0 !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+/* CHROMEBOOK / CHROME TAB SEARCH CHEVRON */
+
+#tab-search-trigger {
     display: inline-grid;
     place-items: center;
-    flex: 0 0 auto;
-    width: 28px;
-    min-width: 28px;
-    height: 28px;
-    margin: 0 0 4px 4px;
-    padding: 2px;
+    flex: 0 0 32px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    margin: 0 3px 2px 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 50% !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #5f6368;
+    box-shadow: none !important;
+    cursor: pointer;
 }
 
-#tab-search svg {
-    width: 14px;
-    height: 14px;
-    fill: currentColor;
+#tab-search-trigger:hover,
+#tab-search-trigger:focus-visible {
+    background: #dce5f1 !important;
+    color: #202124;
 }
 
-:root.vertical-tabs #browser #tab-search {
-    width: 100%;
-    margin: 0 0 2px;
+#tab-search-trigger:active {
+    background: #d2deec !important;
+}
+
+#tab-search-trigger svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 #tab-search-input {
@@ -1290,161 +1729,6 @@ body {
         min-height: 43px;
     }
 }
-
-/* WINDOWS 7 TITLE BAR ACCENTS — keep these overrides exclusive to 7.
-   Windows 95, 98 and XP use their own native title bars and close-button X art. */
-:root[data-theme="7"] #browser > .title-bar {
-    background: #f3df91 !important;
-    color: #51431f !important;
-    border-bottom: 1px solid #d8c477;
-    box-shadow: none !important;
-}
-
-/* Orange Windows 7 close-button face; 7.css supplies the bitmap X. */
-:root[data-theme="7"] #browser > .title-bar .title-bar-controls button#close-app {
-    background: linear-gradient(to bottom, #ffd29d 0%, #ffad60 48%, #e97825 100%) !important;
-    border-color: #b85b19 !important;
-    color: #ffffff !important;
-}
-:root[data-theme="7"] #browser > .title-bar .title-bar-controls button#close-app:hover {
-    background: linear-gradient(to bottom, #ffc184 0%, #ff9744 48%, #d95d16 100%) !important;
-}
-
-/* CHROME 152–158-INSPIRED WINDOWS 7 BROWSER CHROME.
-   Keep the native Windows 7 titlebar and its original _ O X controls intact. */
-:root[data-theme="7"] #tab-menu {
-    background: linear-gradient(180deg, #f8fbff, #eaf2fa 55%, #dce8f4);
-    border-bottom: 1px solid #b7c9da;
-}
-:root[data-theme="7"] #toolbar {
-    background: linear-gradient(180deg, #f8fbff, #e8f0f8);
-    border-bottom: 1px solid #c4d3e1;
-}
-:root[data-theme="7"] #address-form {
-    border-radius: 20px;
-    background: #fff;
-    border-color: #b8c9d9;
-}
-:root[data-theme="7"] #bookmark-bar {
-    background: #f1f6fb;
-    border-bottom-color: #cbd8e4 !important;
-}
-:root[data-theme="7"] #tab-menu button[role="tab"].active,
-:root[data-theme="7"] #tab-menu button[role="tab"][aria-selected="true"] {
-    background: #fff;
-    border-color: #c8d5e2;
-    color: #172b3d;
-}
-
-/* Flat circular magnifying-glass Go button — Windows 7 theme only. */
-:root[data-theme="7"] #go-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 36px;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0;
-    border: 0;
-    outline: none;
-    border-radius: 50%;
-    background: #ffffff;
-    color: #315b7e;
-    box-shadow: none;
-    cursor: pointer;
-}
-:root[data-theme="7"] #go-button::before,
-:root[data-theme="7"] #go-button::after {
-    content: none;
-}
-:root[data-theme="7"] #go-button:hover {
-    border: 0;
-    outline: none;
-    background: #f5f5f5;
-    box-shadow: none;
-}
-:root[data-theme="7"] #go-button:focus,
-:root[data-theme="7"] #go-button:focus-visible {
-    border: 0;
-    outline: none;
-    box-shadow: none;
-}
-:root[data-theme="7"] #go-button:active {
-    background: #eeeeee;
-    box-shadow: none;
-}
-:root[data-theme="7"] #go-button svg {
-    display: block;
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-}
-@media (max-width: 600px) {
-    :root[data-theme="7"] #go-button {
-        flex-basis: 32px;
-        width: 32px;
-        min-width: 32px;
-        height: 32px;
-        min-height: 32px;
-    }
-}
-/* Circular magnifying-glass Go button — Windows 7 theme only. */
-:root[data-theme="7"] #go-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 36px;
-    width: 36px;
-    min-width: 36px;
-    height: 36px;
-    min-height: 36px;
-    padding: 0;
-    border: 1px solid #9eb8cf;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #ffffff, #e7f1fb);
-    color: #315b7e;
-    box-shadow: 0 1px 2px #18334d24;
-    cursor: pointer;
-}
-:root[data-theme="7"] #go-button::before,
-:root[data-theme="7"] #go-button::after {
-    content: none;
-}
-:root[data-theme="7"] #go-button:hover {
-    border-color: #6ba5d6;
-    background: linear-gradient(180deg, #ffffff, #dceeff);
-}
-:root[data-theme="7"] #go-button:active {
-    background: linear-gradient(180deg, #dceaf7, #f7fbff);
-}
-:root[data-theme="7"] #go-button svg {
-    display: block;
-    width: 19px;
-    height: 19px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-}
-@media (max-width: 600px) {
-    :root[data-theme="7"] #go-button {
-        flex-basis: 32px;
-        width: 32px;
-        min-width: 32px;
-        height: 32px;
-        min-height: 32px;
-    }
-}
-
 
 /* Chrome-inspired flat interface. Window caption controls (_ O X) retain
    their existing native/theme styling; the rest of the browser UI is flat. */
@@ -1648,115 +1932,545 @@ button:not(.title-bar-controls button):focus-visible {
 #go-button:hover,
 #go-button:active { background: inherit !important; }
 
+
+/* CHROME 2023 REFRESH — Material You-inspired browser chrome */
+:root {
+    --cr23-surface: #f0f4f9;
+    --cr23-surface-high: #e8eef6;
+    --cr23-surface-low: #e3eaf3;
+    --cr23-text: #202124;
+    --cr23-muted: #5f6368;
+    --cr23-accent: #0b57d0;
+    --cr23-outline: #c5ced9;
+}
+#browser {
+    background: var(--cr23-surface) !important;
+    color: var(--cr23-text);
+}
+#tab-menu {
+    align-items: end;
+    gap: 4px;
+    min-height: 43px;
+    padding: 7px 8px 0;
+    background: var(--cr23-surface-high) !important;
+    border: 0 !important;
+}
+#tab-menu button[role="tab"] {
+    min-height: 34px;
+    padding: 6px 13px !important;
+    border: 0 !important;
+    border-radius: 12px 12px 0 0 !important;
+    background: transparent !important;
+    color: var(--cr23-muted) !important;
+    box-shadow: none !important;
+    transition: background .14s ease, color .14s ease;
+}
+#tab-menu button[role="tab"]:hover {
+    background: #dce5f1 !important;
+    color: var(--cr23-text) !important;
+}
+#tab-menu button[role="tab"][aria-selected="true"],
+#tab-menu button[role="tab"].active {
+    background: var(--cr23-surface) !important;
+    color: var(--cr23-text) !important;
+}
+#tab-menu button[role="tab"].split-tab::after {
+    left: 14px;
+    right: 14px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--cr23-accent);
+}
+.tab-x {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--cr23-muted);
+}
+.tab-x:hover {
+    color: var(--cr23-text);
+    background: #cbd5e1;
+    border: 0;
+}
+#new-tab {
+    min-width: 30px;
+    width: 30px;
+    height: 30px;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--cr23-muted) !important;
+}
+#new-tab:hover {
+    background: #dce5f1 !important;
+}
+#toolbar {
+    gap: 5px;
+    padding: 7px 10px 5px;
+    background: var(--cr23-surface) !important;
+    border: 0 !important;
+}
+#toolbar .icon-button {
+    flex-basis: 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--cr23-muted) !important;
+    box-shadow: none !important;
+    transition: background .14s ease, color .14s ease;
+}
+#toolbar .icon-button:hover {
+    background: #dce5f1 !important;
+    color: var(--cr23-text) !important;
+}
+#toolbar .icon-button:active {
+    background: #d2deec !important;
+}
+#address-form {
+    height: 40px;
+    padding: 0 13px;
+    gap: 9px;
+    border: 1px solid transparent !important;
+    border-radius: 22px !important;
+    background: #e3eaf3 !important;
+    box-shadow: none !important;
+    transition: background .15s ease, box-shadow .15s ease;
+}
+#address-form:hover {
+    background: #dce5f1 !important;
+}
+#address-form:focus-within {
+    background: #fff !important;
+    border-color: #a8c7fa !important;
+    box-shadow: 0 0 0 2px #a8c7fa55 !important;
+}
+#address {
+    color: var(--cr23-text) !important;
+    font-size: 14px;
+}
+#site-icon {
+    width: 18px;
+    height: 18px;
+}
+#bookmark-star, #bookmark-list-button {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+}
+#bookmark-star:hover, #bookmark-list-button:hover {
+    background: #dce5f1 !important;
+    border: 0 !important;
+}
+#bookmark-star svg, #bookmark-list-button svg {
+    stroke: var(--cr23-muted);
+}
+#bookmark-bar {
+    min-height: 36px;
+    gap: 4px;
+    padding: 3px 10px;
+    background: var(--cr23-surface) !important;
+    border: 0 !important;
+}
+#bookmark-bar .site-button,
+#bookmark-bar button {
+    min-height: 28px;
+    padding: 4px 9px;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: var(--cr23-text);
+    box-shadow: none !important;
+}
+#bookmark-bar .site-button:hover,
+#bookmark-bar button:hover {
+    background: #dce5f1 !important;
+}
+#bookmark-tab-search {
+    width: 30px;
+    height: 30px;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: var(--cr23-muted);
+}
+#bookmark-tab-search:hover {
+    background: #dce5f1 !important;
+}
+#settings-nav {
+    gap: 6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--cr23-surface-high);
+}
+#settings-nav button {
+    min-height: 34px;
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 18px;
+    color: var(--cr23-text);
+}
+#settings-nav button:hover {
+    border: 0;
+    background: #dce5f1;
+}
+#settings-nav button[aria-selected="true"] {
+    border: 0;
+    background: #d3e3fd;
+    color: #0842a0;
+    box-shadow: none;
+}
+#settings-nav .settings-search-toggle {
+    flex-basis: 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+}
+#settings-nav .settings-search-toggle:hover,
+#settings-nav .settings-search-toggle[aria-expanded="true"] {
+    border: 0;
+    background: #dce5f1;
+}
+#settings-nav .settings-search-input {
+    height: 34px;
+    border: 1px solid var(--cr23-outline);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--cr23-text);
+    padding: 5px 12px;
+}
+.settings-section {
+    border: 1px solid #d8e0eb;
+    border-radius: 14px;
+    background: #f8fafd;
+}
+#panel, #modal {
+    border-radius: 18px;
+    overflow: hidden;
+}
+#panel > .window-body, #modal > .window-body {
+    background: var(--cr23-surface);
+}
+.panel-item {
+    border-bottom-color: #dce3ec;
+}
+.menu-button-list button {
+    min-height: 44px;
+    border: 1px solid #d8e0eb !important;
+    border-radius: 12px !important;
+    background: #f8fafd !important;
+    color: var(--cr23-text) !important;
+    box-shadow: none !important;
+}
+.menu-button-list button:hover {
+    border-color: #c5d5ea !important;
+    background: #eaf1fb !important;
+}
+.menu-button-list button:active {
+    background: #dce8f8 !important;
+}
+#incognito-indicator {
+    border: 0;
+}
+#browser > .status-bar {
+    border-top: 1px solid #d8e0eb;
+    background: var(--cr23-surface-high);
+    color: var(--cr23-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+    #tab-menu button[role="tab"], #toolbar .icon-button, #address-form {
+        transition: none;
+    }
+}
+
+
+/* WINDOWS 8 — AUTHENTIC METRO / MODERN UI
+   Keep this block last so the shared Chrome-inspired rules above cannot
+   leak into the Windows 8 theme. Flat colour, square geometry, Metro blue. */
+:root[data-theme="8"] {
+    --w8-blue: #0078d7;
+    --w8-blue-dark: #005a9e;
+    --w8-cyan: #00a4ef;
+    --w8-ink: #1b1b1b;
+    --w8-muted: #666666;
+    --w8-chrome: #f2f2f2;
+    --w8-line: #d6d6d6;
+    --w8-hover: #e5f3fb;
+    --w8-selected: #cce8f7;
+    --cr23-surface: #ffffff;
+    --cr23-surface-high: #f2f2f2;
+    --cr23-text: #1b1b1b;
+    --cr23-muted: #666666;
+    --cr23-outline: #a6a6a6;
+    color: var(--w8-ink);
+    background: #0078d7;
+}
+:root[data-theme="8"] body {
+    background: #0078d7 !important;
+    color: var(--w8-ink);
+}
+:root[data-theme="8"] #browser {
+    background: #ffffff !important;
+    border: 1px solid #005a9e !important;
+    border-radius: 0 !important;
+    box-shadow: 0 3px 14px rgba(0,0,0,.22) !important;
+}
+:root[data-theme="8"] #browser > .title-bar {
+    height: 32px;
+    padding-left: 12px;
+    color: #1b1b1b;
+    background: #ffffff;
+    border: 0;
+    border-radius: 0;
+    font-size: 12px;
+}
+:root[data-theme="8"] #browser > .title-bar .title-bar-text {
+    font-size: 12px;
+    font-weight: 400;
+}
+:root[data-theme="8"] #tab-menu {
+    min-height: 39px !important;
+    gap: 0 !important;
+    padding: 0 8px !important;
+    align-items: stretch !important;
+    background: #e6e6e6 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #c8c8c8 !important;
+}
+:root[data-theme="8"] #tab-menu button[role="tab"] {
+    min-width: 120px !important;
+    min-height: 39px !important;
+    max-width: 230px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-right: 1px solid #d2d2d2 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #444 !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+}
+:root[data-theme="8"] #tab-menu button[role="tab"]:hover {
+    background: #d9eaf5 !important;
+    color: #111 !important;
+}
+:root[data-theme="8"] #tab-menu button[role="tab"].active {
+    background: #ffffff !important;
+    color: #111 !important;
+    border-top: 3px solid #0078d7 !important;
+    border-right: 1px solid #d2d2d2 !important;
+}
+:root[data-theme="8"] #tab-menu button[role="tab"].split-tab::after {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 2px !important;
+    height: 2px !important;
+    border-radius: 0 !important;
+    background: #0078d7 !important;
+}
+:root[data-theme="8"] #new-tab {
+    min-width: 34px !important;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 2px 0 0 4px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    color: #333 !important;
+    background: transparent !important;
+}
+:root[data-theme="8"] #new-tab:hover {
+    background: #d2e8f5 !important;
+}
+:root[data-theme="8"] #toolbar {
+    min-height: 48px !important;
+    gap: 4px !important;
+    padding: 6px 10px !important;
+    color: #333 !important;
+    background: #f2f2f2 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+}
+:root[data-theme="8"] #toolbar .icon-button {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    flex-basis: 34px !important;
+    padding: 7px !important;
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+    color: #333 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] #toolbar .icon-button:hover,
+:root[data-theme="8"] #toolbar .icon-button.active {
+    border-color: #b7d9ed !important;
+    background: #dff1fb !important;
+    color: #005a9e !important;
+}
+:root[data-theme="8"] #address-form {
+    height: 34px !important;
+    margin: 0 5px !important;
+    padding: 0 9px !important;
+    border: 1px solid #a6a6a6 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] #address-form:hover {
+    background: #ffffff !important;
+    border-color: #777 !important;
+}
+:root[data-theme="8"] #address-form:focus-within {
+    border: 2px solid #0078d7 !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] #address {
+    color: #1b1b1b !important;
+    font-size: 13px !important;
+}
+:root[data-theme="8"] #bookmark-bar {
+    min-height: 34px !important;
+    padding: 2px 9px !important;
+    gap: 3px !important;
+    background: #f2f2f2 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+}
+:root[data-theme="8"] .site-button {
+    min-height: 28px !important;
+    padding: 3px 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 0 !important;
+    color: #333 !important;
+    background: transparent !important;
+}
+:root[data-theme="8"] .site-button:hover,
+:root[data-theme="8"] #bookmark-star:hover,
+:root[data-theme="8"] #bookmark-list-button:hover {
+    border-color: #b7d9ed !important;
+    border-radius: 0 !important;
+    background: #dff1fb !important;
+}
+:root[data-theme="8"] #bookmark-star,
+:root[data-theme="8"] #bookmark-list-button {
+    border-radius: 0 !important;
+}
+:root[data-theme="8"] #settings-nav {
+    gap: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #d6d6d6 !important;
+    border-radius: 0 !important;
+    background: #f2f2f2 !important;
+}
+:root[data-theme="8"] #settings-nav button {
+    min-height: 42px !important;
+    padding: 8px 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #333 !important;
+}
+:root[data-theme="8"] #settings-nav button:hover,
+:root[data-theme="8"] #settings-nav .settings-search-toggle:hover {
+    background: #dff1fb !important;
+}
+:root[data-theme="8"] #settings-nav button[aria-selected="true"] {
+    border: 0 !important;
+    border-bottom: 3px solid #0078d7 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #005a9e !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] #settings-nav .settings-search-input {
+    border: 1px solid #a6a6a6 !important;
+    border-radius: 0 !important;
+}
+:root[data-theme="8"] .settings-section {
+    border: 1px solid #d6d6d6 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] #panel,
+:root[data-theme="8"] #modal {
+    border: 1px solid #b7c8d5 !important;
+    border-radius: 0 !important;
+    box-shadow: 0 4px 18px rgba(0,0,0,.2) !important;
+}
+:root[data-theme="8"] #panel > .window-body,
+:root[data-theme="8"] #modal > .window-body {
+    background: #ffffff !important;
+}
+:root[data-theme="8"] .panel-item {
+    border-bottom-color: #e1e1e1 !important;
+}
+:root[data-theme="8"] .panel-item:hover {
+    background: #e5f3fb !important;
+}
+:root[data-theme="8"] .menu-button-list button {
+    min-height: 42px !important;
+    border: 1px solid #c8c8c8 !important;
+    border-radius: 0 !important;
+    background: #f2f2f2 !important;
+    color: #1b1b1b !important;
+    box-shadow: none !important;
+}
+:root[data-theme="8"] .menu-button-list button:hover {
+    border-color: #0078d7 !important;
+    background: #dff1fb !important;
+}
+:root[data-theme="8"] .context-menu {
+    border: 1px solid #a6a6a6 !important;
+    border-radius: 0 !important;
+    background: #f2f2f2 !important;
+    box-shadow: 0 3px 10px rgba(0,0,0,.18) !important;
+}
+:root[data-theme="8"] .context-menu li button {
+    border-radius: 0 !important;
+}
+:root[data-theme="8"] .context-menu li button:hover,
+:root[data-theme="8"] .context-menu li button:focus-visible {
+    border-color: #b7d9ed !important;
+    background: #dff1fb !important;
+}
+:root[data-theme="8"] #browser > .status-bar {
+    border-top: 1px solid #d6d6d6 !important;
+    background: #f2f2f2 !important;
+    color: #666 !important;
+}
+:root[data-theme="8"] button,
+:root[data-theme="8"] input,
+:root[data-theme="8"] select {
+    border-radius: 0 !important;
+}
+:root[data-theme="8"] button:focus-visible,
+:root[data-theme="8"] input:focus-visible,
+:root[data-theme="8"] select:focus-visible {
+    outline-color: #0078d7 !important;
+}
+
 </style>
 
 <link rel="stylesheet" href="public/themes/clayium-themes.css">
 
-<style id="flat-overrides">
-@scope (:root[data-theme="7"]) {
-/* Flat pass: Segoe UI throughout; remove all outlines and Aero effects. */
-:root {
-    --c-desktop: #f1f3f4 !important;
-    --c-toolbar-bg: #f1f3f4 !important;
-    --c-toolbar-border-top: transparent !important;
-    --c-toolbar-border-bottom: transparent !important;
-    --c-address-bg: #e8eaed !important;
-    --c-address-bd: 1px solid transparent !important;
-    --c-address-shadow: none !important;
-    --c-address-focus-bd: 1px solid #dadce0 !important;
-    --c-address-focus-shadow: none !important;
-    --c-tabbar-bg: #dee1e6 !important;
-    --c-bookbar-bg: #f1f3f4 !important;
-    --c-bookbar-bd: 0 solid transparent !important;
-    --c-panel-bg: #ffffff !important;
-    --c-panel-bd: 1px solid #dadce0 !important;
-    --c-menu-bg: #ffffff !important;
-    --c-menu-bd: 1px solid #dadce0 !important;
-    --c-menu-shadow: none !important;
-    --c-menu-gutter-bg: transparent !important;
-    --c-menu-h: #f1f3f4 !important;
-    --c-menu-h-fg: #202124 !important;
-    --c-menu-h-bd: 0 solid transparent !important;
-}
-html, body {
-    background: #f1f3f4 !important;
-    background-image: none !important;
-}
-.window.glass {
-    background: #ffffff !important;
-    border: 1px solid #dadce0 !important;
-    box-shadow: none !important;
-}
-.window.glass::before,
-.window.glass::after {
-    display: none !important;
-    content: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-#browser, #browser > .window-body,
-#toolbar, #bookmark-bar, #tab-menu,
-#panel, #modal, .context-menu {
-    box-shadow: none !important;
-    background-image: none !important;
-}
-#toolbar, #bookmark-bar {
-    border-top: 0 !important;
-    border-bottom: 0 !important;
-}
-#address-form,
-#address-form:hover,
-#address-form:focus-within {
-    background: #e8eaed !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
-#address-form:focus-within {
-    background: #ffffff !important;
-}
-#tab-menu button[role="tab"]:hover:not(.active),
-#tab-menu button[role="tab"]:focus,
-#tab-menu button[role="tab"]:focus-visible,
-.context-menu li button:hover,
-.context-menu li button:focus,
-.context-menu li button:focus-visible {
-    background: #f1f3f4 !important;
-    color: #202124 !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-}
-.panel-item:hover,
-.site-button:hover {
-    background: #f1f3f4 !important;
-    box-shadow: none !important;
-}
-#panel, #modal, .context-menu {
-    border-color: #dadce0 !important;
-    box-shadow: none !important;
-}
-*, *::before, *::after {
-    outline: 0 !important;
-    -webkit-tap-highlight-color: transparent !important;
-}
-*:focus, *:focus-visible, *:focus-within {
-    outline: 0 !important;
-    box-shadow: none !important;
-}
 
-/* Search/address bar buttons: no outlines, borders, or focus rings in any state. */
-#address-form button,
-#address-form button:hover,
-#address-form button:active,
-#address-form button:focus,
-#address-form button:focus-visible,
-#address-form button:focus-within {
-    outline: none !important;
-    border: 0 !important;
-    box-shadow: none !important;
-}
-
-}
-</style>
 
 
 <script>
@@ -1770,21 +2484,22 @@ html, body {
         "98": "public/themes/98.css",
         "xp": "public/themes/xp.css",
         "vista": "public/themes/7.css",
-        "7": "public/themes/7.css",
         "8": "public/themes/modern.css",
         "10": "public/themes/modern.css",
         "11": "public/themes/modern.css"
     };
 
-    var theme = "7";
+    var theme = "11";
 
     try {
-        theme = JSON.parse(localStorage.getItem("clayium_theme")) || "7";
+        theme = JSON.parse(localStorage.getItem("clayium_theme")) || "11";
     } catch (error) {
         // Storage may be unavailable.
     }
 
-    if (!bases[theme]) theme = "7";
+    /* Migrate installs that still have the retired Windows 7 look saved. */
+    if (theme === "7") theme = "11";
+    if (!bases[theme]) theme = "11";
 
     document.documentElement.setAttribute("data-theme", theme);
 
@@ -1796,7 +2511,7 @@ html, body {
 <style id="search-button-size-fix">
 /* Flat circular search button: same surface as the address field, no bevel. */
 #address-form > #go-button {
-    font-family: "Segoe UI", "SegoeUI", "Noto Sans", sans-serif !important;
+    font-family: var(--w7-font-family) !important;
     appearance: none !important;
     -webkit-appearance: none !important;
     box-sizing: border-box !important;
@@ -1872,6 +2587,81 @@ html, body {
 }
 </style>
 
+<style id="windows11-flat-row-fix">
+/* Final Windows 11 row reset: keep the tab, toolbar and bookmarks
+   surfaces continuous even after the later browser-style sheets. */
+html[data-theme="11"] #browser > .window-body,
+html[data-theme="11"] #tab-menu,
+html[data-theme="11"] #toolbar,
+html[data-theme="11"] #bookmark-bar {
+    background: #e8eff8 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+html[data-theme="11"] #tab-menu,
+html[data-theme="11"] #toolbar,
+html[data-theme="11"] #bookmark-bar {
+    background-image: none !important;
+    border-top: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+}
+</style>
+<style id="windows11-rectangular-controls">
+/* Windows 11: rectangular title-bar controls and a subtly rounded tab-search key. */
+html[data-theme="11"] #browser > .title-bar > .title-bar-controls button {
+    border-radius: 0 !important;
+}
+html[data-theme="11"] #browser > .title-bar > .title-bar-controls button:hover {
+    border-radius: 0 !important;
+}
+html[data-theme="11"] #tab-search-trigger {
+    width: 34px !important;
+    min-width: 34px !important;
+    flex-basis: 34px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    border-radius: 6px !important;
+}
+html[data-theme="11"] #tab-search-trigger:hover,
+html[data-theme="11"] #tab-search-trigger:focus-visible,
+html[data-theme="11"] #tab-search-trigger:active {
+    border-radius: 6px !important;
+}
+</style>
+
+<style id="windows10-11-tab-strip-spacing">
+/* Keep the tabs close to the version/title bar in both modern themes.
+   The browser's default menu margins otherwise create a large gap. */
+html[data-theme="10"] #tab-menu,
+html[data-theme="11"] #tab-menu {
+    margin: 0 !important;
+    padding-top: 4px !important;
+    min-height: 40px !important;
+}
+</style>
+
+<style id="windows11-square-menu-surfaces">
+/* Windows 11: square-cornered menu panels and the action buttons inside them. */
+html[data-theme="11"] #panel,
+html[data-theme="11"] #modal {
+    border-radius: 0 !important;
+}
+html[data-theme="11"] #panel .menu-button-list button,
+html[data-theme="11"] #modal .menu-button-list button {
+    border-radius: 0 !important;
+}
+</style>
+
+<style id="segoe-ui-address-bar">
+/* Use Segoe UI in the browser's main search/address field. */
+#address,
+#tab-search-inline {
+    font-family: var(--w7-font-family) !important;
+}
+</style>
 </head>
 
 <body>
@@ -1883,7 +2673,7 @@ html, body {
             <img class="clayium-window-icon"
                  src="https://i.postimg.cc/CRgv1Nmd/image.png"
                  alt="Clayium">
-            <span id="window-version">Clayium 160.0.1212.0003</span>
+            <span id="window-version">Clayium 162.4.1373.4957</span>
         </div>
 
         <div class="title-bar-controls">
@@ -1897,8 +2687,8 @@ html, body {
 
         <!-- TABS -->
 
-        <menu role="tablist" id="tab-menu"
-              aria-label="Clayium tabs"></menu>
+        <menu role="group" id="tab-menu"
+              aria-label="Clayium tab controls"></menu>
 
         <!-- TOOLBAR -->
 
@@ -2152,7 +2942,7 @@ html, body {
             <button type="button" id="zoom-in" title="Zoom in (Ctrl++)" aria-label="Zoom in">+</button>
         </div>
 
-        <p class="status-bar-field" id="status-version">Clayium 160.0.1212.0003</p>
+        <p class="status-bar-field" id="status-version">Clayium 162.4.1373.4957</p>
 
         <p class="status-bar-field" id="status-clock" hidden></p>
     </div>
@@ -2175,7 +2965,7 @@ html, body {
              src="https://i.postimg.cc/CRgv1Nmd/image.png"
              alt="Clayium">
 
-        <p class="closed-kicker" id="closed-version">Clayium 160.0.1212.0003</p>
+        <p class="closed-kicker" id="closed-version">Clayium 162.4.1373.4957</p>
         <h2 class="closed-title">Clayium is closed.</h2>
         <p class="closed-text" id="closed-text">It's now safe to turn off your computer.</p>
 
@@ -2199,12 +2989,14 @@ html, body {
 <input type="file" id="history-file"
        accept=".json,application/json" hidden>
 
+<!-- Scramjet runtime is loaded on demand when an external page is opened. -->
+
 <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
 
-const BROWSER_VERSION = "160.0.1212.0003";
+const BROWSER_VERSION = "162.4.1373.4957";
 
 /* The name of this release inside the code. It is not shown anywhere:
    the window, the pages and the status bar only ever say the version. */
@@ -2311,7 +3103,7 @@ const GLOBE =
 
 const CLAYIUM_ICON = "https://i.postimg.cc/CRgv1Nmd/image.png";
 
-const CLAYIUM_REPOSITORY = "https://github.com/the-creative-master/clayium";
+const CLAYIUM_REPOSITORY = "https://github.com/UserArham/clayium";
 
 /* Pages drawn by Clayium (experiments, error pages) quote this token in
    their messages, so webpages shown in a frame cannot trigger Clayium
@@ -2508,17 +3300,6 @@ const THEMES = [
         radius: "6px 6px 0 0"
     },
     {
-        id: "7",
-        name: "Windows 7",
-        base: "public/themes/7.css",
-        css: "7.css",
-        title: "linear-gradient(180deg, #cfe0f3cc, #4580c4cc)",
-        text: "#ffffff",
-        body: "#f0f0f0",
-        frame: "#4a7fb5",
-        radius: "6px 6px 0 0"
-    },
-    {
         id: "8",
         name: "Windows 8",
         base: "public/themes/modern.css",
@@ -2557,7 +3338,7 @@ const THEME_KEY = "clayium_theme";
 
 function themeById(id) {
     return THEMES.find(theme => theme.id === id)
-        || THEMES.find(theme => theme.id === "7");
+        || THEMES.find(theme => theme.id === "10");
 }
 
 function currentTheme() {
@@ -2576,6 +3357,16 @@ function applyTheme(id) {
     }
 
     document.documentElement.setAttribute("data-theme", theme.id);
+
+    const windowControls = document.querySelector("#browser > .title-bar .title-bar-controls, #browser > .title-bar > .title-bar-controls");
+    const titleBar = document.querySelector("#browser > .title-bar");
+    if (windowControls && titleBar) {
+        windowControls.querySelectorAll("button").forEach(button => {
+            button.type = "button";
+        });
+        /* Caption controls stay in the top window title bar for every theme. */
+        titleBar.appendChild(windowControls);
+    }
 
     save(THEME_KEY, theme.id);
 
@@ -3576,14 +4367,11 @@ function resolveURL(input, tab = activeTab()) {
    Google's igu=1 pages misbehave there, so the address is left alone
    on the Wisp path. */
 
-function isGoogleSearchURL(url) {
+function isGoogleURL(url) {
     try {
         const target = new URL(url);
-
-        return (
-            (target.hostname === "google.com" || target.hostname === "www.google.com") &&
-            target.pathname === "/search"
-        );
+        return target.protocol === "https:"
+            && (target.hostname === "google.com" || target.hostname === "www.google.com");
     } catch {
         return false;
     }
@@ -3672,11 +4460,12 @@ function updatePageTitle(tab) {
 /* FRAME CREATION */
 
 function createFrame(tab) {
-    const article = document.createElement("article");
+    const article = document.createElement("div");
 
     article.className = "page";
     article.id = "page-" + tab.id;
     article.setAttribute("role", "tabpanel");
+    article.setAttribute("aria-labelledby", "tab-" + tab.id);
     article.hidden = true;
 
     const frame = document.createElement("iframe");
@@ -3710,6 +4499,16 @@ function createFrame(tab) {
    when that experiment is on. */
 
 function newTabStart() {
+    /* When a Clayium-owned page is active, keep the new tab inside
+       Clayium instead of sending the fresh tab straight through
+       Scramjet to the external homepage. This avoids a blank page
+       while an internal page is the current tab. */
+    const current = activeTab();
+
+    if (current && isInternalURL(current.url)) {
+        return "clayium://newtab";
+    }
+
     return flagEnabled("clayium-blank-new-tab")
         ? "clayium://newtab"
         : homepageURL();
@@ -3789,10 +4588,64 @@ function renderTabs() {
 
     menu.innerHTML = "";
 
+    /* ChromeOS-style tab search sits at the far left of the tab strip.
+       Its downward chevron opens the searchable list of open tabs. */
+    const search = document.createElement("button");
+    search.id = "tab-search-trigger";
+    search.type = "button";
+    search.title = "Search tabs (Ctrl+Shift+A)";
+    search.setAttribute("aria-label", "Search tabs");
+    search.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>';
+    search.onclick = () => {
+        const input = menu.querySelector("#tab-search-inline");
+        input.classList.toggle("open");
+        if (input.classList.contains("open")) {
+            input.focus();
+        } else {
+            input.value = "";
+            renderTabs();
+        }
+    };
+    menu.appendChild(search);
+
+    const inlineSearch = document.createElement("input");
+    inlineSearch.id = "tab-search-inline";
+    inlineSearch.type = "search";
+    inlineSearch.placeholder = "Search tabs";
+    inlineSearch.setAttribute("aria-label", "Search open tabs");
+    inlineSearch.title = "Search open tabs";
+    inlineSearch.addEventListener("input", () => {
+        const query = inlineSearch.value.trim().toLowerCase();
+        menu.querySelectorAll('button[role="tab"]').forEach(tabButton => {
+            const tab = tabs.find(item => String(item.id) === tabButton.dataset.tabId);
+            tabButton.hidden = Boolean(query) && Boolean(tab)
+                && !(tab.title + " " + tab.url).toLowerCase().includes(query);
+        });
+    });
+    inlineSearch.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            inlineSearch.value = "";
+            inlineSearch.classList.remove("open");
+            renderTabs();
+        }
+        if (event.key === "Enter") {
+            const first = menu.querySelector('button[role="tab"]:not([hidden])');
+            if (first) first.click();
+        }
+    });
+    menu.appendChild(inlineSearch);
+
+    const tabList = document.createElement("div");
+    tabList.id = "tab-list";
+    tabList.setAttribute("role", "tablist");
+    tabList.setAttribute("aria-label", "Open tabs");
+    menu.appendChild(tabList);
+
     displayedTabs().forEach(tab => {
         const button = document.createElement("button");
 
         button.type = "button";
+        button.id = "tab-" + tab.id;
         button.setAttribute("role", "tab");
         button.setAttribute("aria-controls", "page-" + tab.id);
         button.setAttribute(
@@ -3900,7 +4753,7 @@ function renderTabs() {
             showTabMenu(tab, event.clientX, event.clientY);
         });
 
-        menu.appendChild(button);
+        tabList.appendChild(button);
     });
 
     menu.scrollLeft = scrollLeft;
@@ -3917,22 +4770,7 @@ function renderTabs() {
 
     menu.appendChild(add);
 
-    /* The search for open tabs has its place in the strip: at the end
-       of it, or at the top of the column. */
 
-    if (flagEnabled("clayium-tab-search-button")) {
-        const search = document.createElement("button");
-
-        search.id = "tab-search";
-        search.type = "button";
-        search.title = "Search tabs (Ctrl+Shift+A)";
-        search.setAttribute("aria-label", "Search tabs");
-        search.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14"/></svg>';
-        search.onclick = showTabSearch;
-
-        if (flagEnabled("clayium-vertical-tabs")) menu.prepend(search);
-        else menu.appendChild(search);
-    }
 }
 
 function updateSplitViewUI() {
@@ -4419,13 +5257,7 @@ function navigate(input, replace = false, selectedTab = null) {
 
     applyZoom(tab);
 
-    /*
-       Every external website must use Scramjet. Do not gate this on an
-       experiment flag or bypass Google Search: either branch would
-       load the site directly in an iframe, which only displays the
-       top-level HTML and cannot proxy the site's scripts, APIs, workers,
-       stylesheets, or other subresources.
-    */
+    /* All external websites, including Google, use Scramjet. */
     loadThroughScramjet(tab, url);
 
     if (activeId === tab.id) {
@@ -4609,6 +5441,7 @@ function renderBookmarks() {
 
         bar.appendChild(button);
     });
+
 
     refreshBookmarkStar();
 }
@@ -5194,7 +6027,21 @@ function showSettings() {
             Configure your Clayium browser.
          </p>
 
-         <section class="settings-section">
+         <nav id="settings-nav" aria-label="Settings categories" role="tablist">
+            <button type="button" role="tab" data-settings-tab="search" aria-selected="true">Search</button>
+            <button type="button" role="tab" data-settings-tab="network" aria-selected="false">Network</button>
+            <button type="button" role="tab" data-settings-tab="tabs" aria-selected="false">Tabs</button>
+            <button type="button" role="tab" data-settings-tab="experiments" aria-selected="false">Experiments</button>
+            <button type="button" role="tab" data-settings-tab="appearance" aria-selected="false">Appearance</button>
+            <button type="button" role="tab" data-settings-tab="data" aria-selected="false">Data</button>
+            <button type="button" id="settings-search-toggle" class="settings-search-toggle" aria-label="Search settings" title="Search settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 5 5"></path></svg>
+            </button>
+            <input type="text" id="settings-search-input" class="settings-search-input" placeholder="Find a setting..." aria-label="Find a setting" hidden>
+         </nav>
+         <p id="settings-search-empty" class="settings-help" hidden>No settings found.</p>
+
+         <section class="settings-section" data-settings-panel="search" role="tabpanel">
             <h4>Search</h4>
 
             <p class="settings-help">
@@ -5207,7 +6054,7 @@ function showSettings() {
             <button type="button" id="settings-engine">Choose the search engine</button>
          </section>
 
-         <section class="settings-section">
+         <section class="settings-section" data-settings-panel="network" role="tabpanel" hidden>
             <h4>Network</h4>
 
             <label for="wisp-url-setting">Wisp server URL</label>
@@ -5231,7 +6078,7 @@ function showSettings() {
             <p class="settings-help" id="wisp-test-result" hidden></p>
          </section>
 
-         <section class="settings-section">
+         <section class="settings-section" data-settings-panel="tabs" role="tabpanel" hidden>
             <h4>Tabs</h4>
 
             <p class="settings-help">
@@ -5247,7 +6094,7 @@ function showSettings() {
             </div>
          </section>
 
-         <section class="settings-section">
+         <section class="settings-section" data-settings-panel="experiments" role="tabpanel" hidden>
             <h4>Experiments</h4>
 
             <p class="settings-help">
@@ -5258,7 +6105,7 @@ function showSettings() {
             </p>
          </section>
 
-         <section class="settings-section">
+         <section class="settings-section" data-settings-panel="appearance" role="tabpanel" hidden>
             <h4>Appearance</h4>
 
             <label for="theme-setting">Look of the window</label>
@@ -5279,7 +6126,7 @@ function showSettings() {
             <p>Version: ${BROWSER_VERSION}</p>
          </section>
 
-         <section class="settings-section">
+         <section class="settings-section" data-settings-panel="data" role="tabpanel" hidden>
             <h4>Data Management</h4>
 
             <div class="panel-actions">
@@ -5307,6 +6154,83 @@ function showSettings() {
          </div>
          </form>`
     );
+
+    const settingsNav = $("settings-nav");
+    const settingsPanels = [...$("settings-form").querySelectorAll("[data-settings-panel]")];
+    const settingsSearchToggle = $("settings-search-toggle");
+    const settingsSearchInput = $("settings-search-input");
+    const settingsSearchEmpty = $("settings-search-empty");
+    let activeSettingsTab = "search";
+
+    function filterSettings() {
+        const query = settingsSearchInput.value.trim().toLowerCase();
+
+        if (!query) {
+            settingsPanels.forEach(panel => {
+                panel.hidden = panel.dataset.settingsPanel !== activeSettingsTab;
+            });
+            settingsNav.querySelectorAll("[data-settings-tab]").forEach(tab => {
+                tab.hidden = false;
+            });
+            settingsSearchEmpty.hidden = true;
+            return;
+        }
+
+        let matches = 0;
+
+        settingsPanels.forEach(panel => {
+            const text = (panel.textContent + " " +
+                [...panel.querySelectorAll("input, select, button, textarea")]
+                    .map(control => [control.value, control.placeholder, control.getAttribute("aria-label")].join(" "))
+                    .join(" ")).toLowerCase();
+            const match = text.includes(query);
+            panel.hidden = !match;
+            if (match) matches++;
+        });
+
+        settingsNav.querySelectorAll("[data-settings-tab]").forEach(tab => {
+            const panel = settingsPanels.find(item => item.dataset.settingsPanel === tab.dataset.settingsTab);
+            tab.hidden = !panel || panel.hidden;
+        });
+
+        settingsSearchEmpty.hidden = matches !== 0;
+    }
+
+    settingsNav.querySelectorAll("[data-settings-tab]").forEach(button => {
+        button.onclick = () => {
+            activeSettingsTab = button.dataset.settingsTab;
+            settingsNav.querySelectorAll("[data-settings-tab]").forEach(tab => {
+                tab.setAttribute("aria-selected", tab === button ? "true" : "false");
+            });
+            settingsSearchInput.value = "";
+            filterSettings();
+        };
+    });
+
+    settingsSearchToggle.setAttribute("aria-expanded", "false");
+    settingsSearchToggle.onclick = () => {
+        const opening = settingsSearchInput.hidden;
+        settingsSearchInput.hidden = !opening;
+        settingsSearchToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+
+        if (opening) {
+            settingsSearchInput.focus();
+        } else {
+            settingsSearchInput.value = "";
+            filterSettings();
+        }
+    };
+
+    settingsSearchInput.addEventListener("input", filterSettings);
+    settingsSearchInput.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            settingsSearchInput.value = "";
+            settingsSearchInput.hidden = true;
+            settingsSearchToggle.setAttribute("aria-expanded", "false");
+            filterSettings();
+            settingsSearchToggle.focus();
+        }
+    });
 
     $("settings-split").onclick = startSplitPick;
 
@@ -5431,9 +6355,9 @@ function showSettings() {
 
         save("clayium_settings", settings);
 
-        applyTheme("7");
+        applyTheme("11");
 
-        $("theme-setting").value = "7";
+        $("theme-setting").value = "11";
 
         showSettings();
 
@@ -6001,7 +6925,7 @@ function showMainMenu() {
                 <p>An Chromium-like interface built using HTML.</p>
                 <p>Includes Incognito tab mode for secure browsing.</p>
                 <p>Colorful web. On your way.</p>
-                <p>Copyright © November 17, 2026 Clayium</p>
+                <p>Copyright © December 12, 2026 Clayium</p>
                 <p>
                     <small>
                         This is running on your web browser. 
@@ -6104,6 +7028,103 @@ function showModal(title, content) {
 
 function closeModal() {
     $("modal-overlay").hidden = true;
+    $("modal").style.width = "";
+    $("modal-content").style.maxHeight = "";
+}
+
+/* AI Mode keeps model execution in the browser window's real origin.
+   Its interface is a separate Clayium tab; the sandboxed page sends
+   authenticated requests and receives streamed updates by postMessage. */
+const AI_MODEL_ID = "Llama-3.2-1B-Instruct-q4f32_1-MLC";
+let aiEngine = null;
+let aiEnginePromise = null;
+let aiConversation = [];
+
+function sendAIUpdate(tab, kind, text) {
+    if (!tab || !tab.frame || tab.url !== "clayium://ai-mode") return;
+    tab.frame.contentWindow.postMessage({
+        clayium: true,
+        type: "ai-update",
+        kind,
+        text: String(text || "")
+    }, "*");
+}
+
+async function loadAIModel(tab) {
+    if (aiEngine) {
+        sendAIUpdate(tab, "ready");
+        return aiEngine;
+    }
+    if (!navigator.gpu) {
+        const message = "WebGPU is unavailable. AI Mode needs a WebGPU-compatible browser and graphics driver.";
+        sendAIUpdate(tab, "load-error", message);
+        return null;
+    }
+
+    if (!aiEnginePromise) {
+        aiEnginePromise = (async () => {
+            const webllm = await import("https://esm.run/@mlc-ai/web-llm@0.2.89");
+            return await webllm.CreateMLCEngine(AI_MODEL_ID, {
+                initProgressCallback: report => {
+                    sendAIUpdate(tab, "status", report.text || "Preparing Llama 3.2…");
+                }
+            }, {
+                context_window_size: 2048
+            });
+        })();
+    }
+
+    try {
+        aiEngine = await aiEnginePromise;
+        sendAIUpdate(tab, "ready");
+        return aiEngine;
+    } catch (error) {
+        aiEnginePromise = null;
+        sendAIUpdate(tab, "load-error", error?.message || error);
+        console.error("Clayium AI Mode model load failed:", error);
+        return null;
+    }
+}
+
+async function generateAIAnswer(tab, prompt) {
+    if (!aiEngine) {
+        sendAIUpdate(tab, "response-error", "Load the local model before asking a question.");
+        return;
+    }
+
+    if (!aiConversation.length) {
+        aiConversation.push({
+            role: "system",
+            content: "You are Clayium AI, a helpful, accurate, age-appropriate assistant. Be clear about uncertainty and do not claim to have performed actions you cannot perform."
+        });
+    }
+
+    aiConversation.push({role: "user", content: prompt});
+    sendAIUpdate(tab, "response-start");
+
+    let responseText = "";
+    try {
+        const stream = await aiEngine.chat.completions.create({
+            messages: aiConversation,
+            stream: true,
+            temperature: 0.7,
+            max_tokens: 512
+        });
+
+        for await (const chunk of stream) {
+            const part = chunk.choices[0]?.delta?.content || "";
+            responseText += part;
+            sendAIUpdate(tab, "response-chunk", part);
+        }
+
+        if (!responseText) responseText = "The model returned an empty response.";
+        aiConversation.push({role: "assistant", content: responseText});
+        if (aiConversation.length > 21) aiConversation.splice(1, 2);
+        sendAIUpdate(tab, "response-done");
+    } catch (error) {
+        sendAIUpdate(tab, "response-error", error?.message || error);
+        console.error("Clayium AI Mode generation failed:", error);
+    }
 }
 
 $("modal-close").onclick = closeModal;
@@ -6253,6 +7274,48 @@ document.addEventListener("keydown", event => {
         return;
     }
 
+    /* Chrome-style new-window shortcut falls back to a new Clayium tab. */
+    if (event.ctrlKey && !event.shiftKey && lower === "n") {
+        event.preventDefault();
+        createTab();
+        return;
+    }
+
+    /* Ctrl+A keeps the browser's native Select All behavior. */
+    if (event.ctrlKey && !event.shiftKey && lower === "a") {
+        if (event.target === $("address") || event.target === $("tab-search-inline")) {
+            event.preventDefault();
+            event.target.select();
+        }
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && lower === "0") {
+        event.preventDefault();
+        const tab = activeTab();
+        if (tab) setZoom(tab, 1);
+        return;
+    }
+
+    if (event.ctrlKey && !event.shiftKey && (key === "+" || key === "=" || key === "-")) {
+        event.preventDefault();
+        const tab = activeTab();
+        if (tab) {
+            const current = tab.zoom || 1;
+            const next = key === "-" ? current / 1.1 : current * 1.1;
+            setZoom(tab, Math.max(0.5, Math.min(2, next)));
+        }
+        return;
+    }
+
+    /* Ctrl+F is left to the browser's native Find-in-page command. */
+
+    if (event.ctrlKey && !event.shiftKey && lower === "p") {
+        event.preventDefault();
+        window.print();
+        return;
+    }
+
     if (event.ctrlKey && !event.shiftKey && lower === "w") {
         event.preventDefault();
 
@@ -6393,14 +7456,20 @@ document.addEventListener("keydown", event => {
 function renderDocument(tab, html) {
     tab.usesSrcdoc = true;
 
-    /* Clayium's own tool pages use the same Segoe UI typography as the
-       browser chrome, without changing the appearance of visited sites. */
+    /* Every Clayium-owned page uses Roboto. Load the actual font and
+       apply it after each page's own CSS so legacy Segoe UI declarations
+       cannot override the shared internal-page typography. Visited sites
+       and the browser window itself keep their existing fonts. */
     if (isInternalURL(tab.url)) {
-        const fontStyle = '<style id="clayium-font-family">html,body,body *{font-family:"Segoe UI",Tahoma,Arial,sans-serif!important}</style>';
+        const fontAssets =
+            '<link rel="preconnect" href="https://fonts.googleapis.com">' +
+            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+            '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">' +
+            '<style id="clayium-font-family">html,body,body *{font-family:Roboto,"Helvetica Neue",Arial,sans-serif!important}</style>';
         if (/<head[^>]*>/i.test(html)) {
-            html = html.replace(/<head[^>]*>/i, match => match + fontStyle);
+            html = html.replace(/<head[^>]*>/i, match => match + fontAssets);
         } else {
-            html = fontStyle + html;
+            html = fontAssets + html;
         }
     }
 
@@ -6454,6 +7523,17 @@ function openInternalPage(tab, url) {
         tab.title = "New Tab";
 
         renderDocument(tab, newTabPageHTML(tab));
+    } else if (page === "ai-mode") {
+        tab.title = "AI Mode";
+        tab.usesSrcdoc = true;
+        tab.frame.setAttribute(
+            "sandbox",
+            "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+        );
+        tab.frame.removeAttribute("srcdoc");
+        const aiPageURL = new URL("ai-mode.html", location.href);
+        aiPageURL.searchParams.set("token", PAGE_TOKEN);
+        tab.frame.src = aiPageURL.href;
     } else if (page === "pig") {
         tab.title = GAME_TITLE;
 
@@ -6501,155 +7581,36 @@ function openInternalPage(tab, url) {
 /* NEW TAB PAGE (clayium://newtab) */
 
 const NEW_TAB_PAGE_CSS = `
+:root { color-scheme: light; --ntp-bg: #fff; --ntp-text: #202124; --ntp-muted: #5f6368; --ntp-search: #f1f3f4; --ntp-hover: #e8eaed; --ntp-outline: #dadce0; --ntp-accent: #1a73e8; }
+* { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
-
-body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding: 24px 16px;
-    background: radial-gradient(ellipse at 50% 0%, #eaf4fd 0%, #ffffff 62%);
-    color: #294a66;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-}
-
-body.private {
-    background: radial-gradient(ellipse at 50% 0%, #3b465c 0%, #1f2736 62%);
-    color: #e8edf5;
-}
-
-main {
-    width: 560px;
-    max-width: 100%;
-    text-align: center;
-}
-
-.logo {
-    width: 96px;
-    height: 96px;
-    object-fit: contain;
-    margin-bottom: 12px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
-}
-
-h1 {
-    margin: 0 0 22px;
-    font-size: 28px;
-    font-weight: 300;
-    letter-spacing: 0.5px;
-}
-
-form {
-    display: flex;
-    gap: 8px;
-}
-
-input {
-    flex: 1;
-    min-width: 0;
-    height: 36px;
-    padding: 0 12px;
-    border: 1px solid #a7bed1;
-    border-radius: 4px;
-    background: #ffffff;
-    color: #294a66;
-    font: 15px "Segoe UI", Tahoma, Arial, sans-serif;
-}
-
-input:focus {
-    outline: none;
-    border-color: #387fb9;
-    box-shadow: 0 0 0 2px rgba(56, 127, 185, 0.25);
-}
-
-.go {
-    height: 36px;
-    padding: 0 18px;
-    border: 1px solid #387fb9;
-    border-radius: 4px;
-    background: linear-gradient(#5aa3dc, #387fb9);
-    color: #ffffff;
-    font: 15px "Segoe UI", Tahoma, Arial, sans-serif;
-    cursor: pointer;
-}
-
-.go:hover { background: linear-gradient(#6db1e6, #4389c2); }
-
-/* The engine searches go through, shown at the left of the box. It is
-   chosen on clayium://search-engine, not here. */
-
-.engine-box {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 10px;
-    border: 1px solid #a7bed1;
-    border-radius: 4px;
-    background: #ffffff;
-    color: #294a66;
-    font: 14px "Segoe UI", Tahoma, Arial, sans-serif;
-    white-space: nowrap;
-}
-
-.engine-box img {
-    width: 16px;
-    height: 16px;
-}
-
-body.private .engine-box {
-    border-color: #56637d;
-    background: #2b3547;
-    color: #e8edf5;
-}
-
-.sites {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 28px;
-}
-
-.sites button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    width: 92px;
-    padding: 12px 6px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: none;
-    color: inherit;
-    font: 12px "Segoe UI", Tahoma, Arial, sans-serif;
-    cursor: pointer;
-}
-
-.sites button:hover {
-    border-color: #c7dcee;
-    background: #eaf3fb;
-}
-
-body.private .sites button:hover {
-    border-color: #56637d;
-    background: #2b3547;
-}
-
-.sites img {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-}
-
-.hint {
-    margin: 26px 0 0;
-    font-size: 12px;
-    opacity: 0.75;
-}
+body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 36px 24px 76px; background: var(--ntp-bg); color: var(--ntp-text); font-family: Roboto, Arial, sans-serif; }
+body.private { color-scheme: dark; --ntp-bg: #202124; --ntp-text: #e8eaed; --ntp-muted: #9aa0a6; --ntp-search: #303134; --ntp-hover: #3c4043; --ntp-outline: #5f6368; --ntp-accent: #8ab4f8; }
+main { width: 680px; max-width: 100%; text-align: center; transform: translateY(-14px); }
+.logo { display: block; width: 92px; height: 92px; object-fit: contain; margin: 0 auto 28px; }
+h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+#search { display: flex; align-items: center; width: 100%; min-height: 48px; gap: 10px; padding: 0 14px 0 18px; border: 1px solid transparent; border-radius: 24px; background: var(--ntp-search); transition: background .15s ease, box-shadow .15s ease; }
+#search:hover { background: var(--ntp-hover); box-shadow: 0 1px 3px rgba(60, 64, 67, .18); }
+#search:focus-within { background: var(--ntp-bg); border-color: var(--ntp-outline); box-shadow: 0 1px 6px rgba(32, 33, 36, .22); }
+.engine-box { display: flex; flex: 0 0 auto; align-items: center; gap: 7px; min-height: 32px; padding: 0 8px; border: 0; border-radius: 16px; background: transparent; color: var(--ntp-muted); font: 13px Roboto, Arial, sans-serif; white-space: nowrap; }
+.engine-box img { width: 18px; height: 18px; object-fit: contain; }
+#q { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ntp-text); font: 16px Roboto, Arial, sans-serif; }
+#q::placeholder { color: var(--ntp-muted); opacity: 1; }
+.go { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ntp-muted); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.go:hover { background: var(--ntp-hover); color: var(--ntp-text); }
+.go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.go:focus-visible, .sites button:focus-visible, .ai-mode-button:focus-visible { outline: 2px solid var(--ntp-accent); outline-offset: 2px; }
+.ai-mode-row { display: flex; justify-content: center; margin: 16px 0 0; }
+.ai-mode-button { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 18px; border: 1px solid var(--ntp-outline); border-radius: 20px; background: var(--ntp-bg); color: var(--ntp-text); font: 500 13px Roboto, Arial, sans-serif; cursor: pointer; transition: background .15s ease, box-shadow .15s ease; }
+.ai-mode-button:hover { background: var(--ntp-search); box-shadow: 0 1px 2px rgba(60,64,67,.18); }
+.ai-mode-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sites { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; margin: 28px auto 0; }
+.sites button { display: flex; flex: 0 0 112px; flex-direction: column; align-items: center; gap: 8px; min-height: 104px; padding: 8px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--ntp-text); font: 13px Roboto, Arial, sans-serif; cursor: pointer; transition: background .15s ease; }
+.sites button:hover { background: var(--ntp-search); }
+.sites img { width: 48px; height: 48px; padding: 12px; border-radius: 50%; background: var(--ntp-search); object-fit: contain; }
+.sites button:hover img { background: var(--ntp-hover); }
+.hint { margin: 22px 0 0; color: var(--ntp-muted); font-size: 12px; line-height: 18px; }
+@media (max-width: 520px) { body { padding: 28px 16px 48px; } main { transform: none; } .logo { width: 76px; height: 76px; margin-bottom: 22px; } #search { gap: 4px; padding: 0 8px 0 10px; } .engine-box { gap: 4px; padding: 0 4px; } .engine-box span { max-width: 68px; overflow: hidden; text-overflow: ellipsis; } .sites { gap: 8px 2px; margin-top: 22px; } .sites button { flex-basis: 88px; } }
 `;
 
 /* Written without template literals so it can live inside one. */
@@ -6716,6 +7677,10 @@ const NEW_TAB_PAGE_SCRIPT = `
         });
     });
 
+    document.getElementById("ai-mode").addEventListener("click", function () {
+        send({type: "ai-mode"});
+    });
+
     send({type: "title", title: "New Tab"});
 })();
 `;
@@ -6755,8 +7720,17 @@ ${NEW_TAB_PAGE_CSS}
             <span id="engine-name">${esc(currentEngine().name)}</span>
         </div>
         <input id="q" type="text" placeholder="Search or enter address" autocomplete="off" autofocus>
-        <button type="submit" class="go">Go</button>
+        <button type="submit" class="go" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        </button>
     </form>
+
+    <div class="ai-mode-row">
+        <button type="button" class="ai-mode-button" id="ai-mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"></path><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"></path></svg>
+            <span>AI Mode</span>
+        </button>
+    </div>
 
     <div class="sites">${sites}
     </div>
@@ -7377,11 +8351,15 @@ ${FLAGS_PAGE_SCRIPT}
 const THEMES_PAGE_CSS = `
 html, body { margin: 0; }
 
+body, body * {
+    font-family: "Roboto", Arial, sans-serif !important;
+}
+
 body {
     min-height: 100vh;
     background: #f8f9fa;
     color: #202124;
-    font: 14px "Segoe UI", Roboto, Arial, sans-serif;
+    font: 14px Roboto, Arial, sans-serif;
 }
 
 header {
@@ -7418,7 +8396,7 @@ main {
 }
 
 .intro {
-    margin: 0 0 24px;
+    margin: 8px 0 24px;
     color: #3c4043;
     line-height: 1.6;
 }
@@ -7649,6 +8627,9 @@ function themesPageHTML() {
 <head>
 <meta charset="utf-8">
 <title>Themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 ${THEMES_PAGE_CSS}
 </style>
@@ -10481,7 +11462,7 @@ ${rows}
 
 const RELEASE_NOTES = [
     {
-        version: "160.0.1212.0003",
+        version: "162.4.1373.4957",
         date: "December 2026",
         changes: [
             "The keyboard is captured in full screen (Chrome and Edge): every shortcut works there, even the keys the browser otherwise keeps for itself, such as Ctrl+T, Ctrl+W, Ctrl+Shift+T and Ctrl+L. Press F11 or choose Fullscreen in the menu; press F11 or hold Esc to leave. It is the experiment \"Capture the keyboard in full screen\".",
@@ -10946,6 +11927,69 @@ function wispServerURL() {
     return validWispURL(settings.wispURL) || DEFAULT_WISP_URL;
 }
 
+/* Load the proxy runtime only when a tab actually needs web browsing.
+   Internal Clayium pages do not need these large scripts at startup. */
+let scramjetRuntimePromise = null;
+
+function loadScramjetRuntime() {
+    if (
+        window.$scramjet &&
+        window.$scramjetController?.Controller &&
+        typeof window.EpoxyTransport?.default === "function"
+    ) {
+        return Promise.resolve();
+    }
+
+    if (scramjetRuntimePromise) return scramjetRuntimePromise;
+
+    const scripts = [
+        "public/scramjet/scramjet.js",
+        "public/scramjet/controller.api.js",
+        "public/scramjet/epoxy-transport.js"
+    ];
+
+    const promise = (async () => {
+        for (const path of scripts) {
+            await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                script.src = new URL(path, document.baseURI).href;
+                script.async = false;
+                script.onload = resolve;
+                script.onerror = () => {
+                    script.remove();
+                    reject(new Error("Could not load Scramjet runtime file: " + path));
+                };
+                document.head.appendChild(script);
+            });
+        }
+
+        if (
+            !window.$scramjet ||
+            !window.$scramjetController?.Controller ||
+            typeof window.EpoxyTransport?.default !== "function"
+        ) {
+            throw new Error("Scramjet runtime files loaded but did not initialize correctly.");
+        }
+    })();
+
+    scramjetRuntimePromise = promise;
+
+    promise.catch(() => {
+        if (scramjetRuntimePromise === promise) {
+            scramjetRuntimePromise = null;
+        }
+    });
+
+    return promise;
+}
+
+/* Initialize the runtime during Clayium startup rather than waiting for the
+   first website navigation. Navigation still awaits this shared promise,
+   so an early click cannot race the script downloads. */
+loadScramjetRuntime().catch(error => {
+    console.error("Scramjet runtime preload failed:", error);
+});
+
 /* Start Scramjet's service-worker proxy once and share it between tabs. */
 function getScramjetController() {
     if (scramjetControllerPromise) return scramjetControllerPromise;
@@ -10954,9 +11998,9 @@ function getScramjetController() {
         if (!("serviceWorker" in navigator)) {
             throw new Error("This browser does not support service workers.");
         }
-        if (!window.$scramjet || !window.$scramjetController?.Controller) {
-            throw new Error("Scramjet runtime files have not been built or loaded.");
-        }
+
+        await loadScramjetRuntime();
+
         // Epoxy transport 3.0.2's UMD bundle exposes its ProxyTransport
         // constructor as the module's default export, not as EpoxyClient.
         const EpoxyTransportClass = window.EpoxyTransport?.default;
@@ -11014,6 +12058,17 @@ function getScramjetController() {
         });
 
         await controller.wait();
+
+        // Scramjet keeps active frame prefixes in service-worker memory.
+        // Browsers can terminate an idle worker, which loses those routes.
+        // Keep it alive with the lightweight message used by Scramjet's
+        // worker; it wakes the worker without starting a proxied request.
+        const keepScramjetWorkerAlive = () => {
+            navigator.serviceWorker.controller?.postMessage("keepalive");
+        };
+        keepScramjetWorkerAlive();
+        setInterval(keepScramjetWorkerAlive, 15000);
+
         return controller;
     })();
 
@@ -12008,6 +13063,25 @@ window.addEventListener("message", event => {
             }
             break;
 
+        case "ai-mode":
+            if (trusted && tab.url === "clayium://newtab") {
+                createTab("clayium://ai-mode", {incognito: tab.isIncognito});
+            }
+            break;
+
+        case "ai-page-ready":
+            if (trusted && tab.url === "clayium://ai-mode") {
+                loadAIModel(tab);
+            }
+            break;
+
+        case "ai-prompt":
+            if (trusted && tab.url === "clayium://ai-mode") {
+                const prompt = String(data.prompt || "").trim().slice(0, 4000);
+                if (prompt) generateAIAnswer(tab, prompt);
+            }
+            break;
+
         case "engine":
             if (trusted && String(data.engine) === engineById(data.engine).id) {
                 setEngine(String(data.engine));
@@ -12200,6 +13274,10 @@ function openClayiumPage(url) {
 }
 
 /* INITIALIZE */
+
+/* Apply the saved appearance after the browser DOM exists. This also
+   relocates the native window controls before the first usable frame. */
+applyTheme(currentTheme().id);
 
 applyFlagUI();
 renderBookmarks();
